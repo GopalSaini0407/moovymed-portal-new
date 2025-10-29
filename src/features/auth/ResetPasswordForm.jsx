@@ -1,0 +1,195 @@
+// ResetPasswordForm.js
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { resetPassword, clearError, resetAuthState } from "../store/authSlice";
+
+const ResetPasswordForm = () => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { loading, error, email, resetToken } = useSelector((state) => state.auth);
+  
+  const [form, setForm] = useState({
+    password: "",
+    password_confirmation: "",
+  });
+  const [passwordError, setPasswordError] = useState("");
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error);
+      dispatch(clearError());
+    }
+  }, [error, dispatch]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+    
+    // Clear password error when user types
+    if (name === 'password_confirmation' && value) {
+      setPasswordError("");
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!form.password || !form.password_confirmation) {
+      toast.warn("Please fill all fields");
+      return;
+    }
+
+    if (form.password !== form.password_confirmation) {
+      setPasswordError("Passwords do not match");
+      return;
+    }
+
+    if (form.password.length < 6) {
+      setPasswordError("Password must be at least 6 characters");
+      return;
+    }
+
+    const result = await dispatch(resetPassword({
+      email,
+      password: form.password,
+      password_confirmation: form.password_confirmation,
+      token: resetToken
+    }));
+    
+    if (resetPassword.fulfilled.match(result)) {
+      toast.success("Password reset successfully!");
+      dispatch(resetAuthState());
+      navigate("/login");
+    }
+  };
+
+  return (
+    <div
+      className="min-h-screen w-full flex flex-col"
+      style={{
+        background: "linear-gradient(45deg, rgba(196,27,104,1) 0%, rgba(100,189,254,1) 50%, rgba(255,255,255,1) 100%)",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "cover",
+      }}
+    >
+      {/* Same Navbar */}
+
+      <main className="flex-grow flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-md w-full">
+          {/* White Logo */}
+          <div className="flex justify-center mb-8">
+            <div className="bg-opacity-20 rounded-lg p-4">
+              <img 
+                src="https://portal.moovymed.de/static/media/Logo-weiss.8f84ee51.svg" 
+                alt="Logo" 
+                className="h-12 filter brightness-0 invert"
+              />
+            </div>
+          </div>
+          
+          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div className="p-8">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="text-center">
+                  <h5 className="text-2xl font-semibold text-gray-800">Reset Password</h5>
+                </div>
+                
+                <div className="text-center">
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Enter your new password
+                  </p>
+                </div>
+                
+                {/* Password Field */}
+                <div className="space-y-1">
+                  <div className="relative">
+                    <input
+                      id="password"
+                      name="password"
+                      type="password"
+                      autoComplete="new-password"
+                      value={form.password}
+                      onChange={handleChange}
+                      className="peer w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 transition"
+                      placeholder=" "
+                    />
+                    <label 
+                      htmlFor="password" 
+                      className="absolute left-4 top-3 px-1 bg-white text-gray-500 transition-all duration-200 pointer-events-none peer-focus:top-0 peer-focus:text-xs peer-focus:text-blue-500 peer-focus:transform peer-focus:-translate-y-1/2 peer-placeholder-shown:top-3 peer-placeholder-shown:text-base"
+                    >
+                      New Password
+                    </label>
+                  </div>
+                </div>
+
+                {/* Confirm Password Field */}
+                <div className="space-y-1">
+                  <div className="relative">
+                    <input
+                      id="password_confirmation"
+                      name="password_confirmation"
+                      type="password"
+                      autoComplete="new-password"
+                      value={form.password_confirmation}
+                      onChange={handleChange}
+                      className={`peer w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 transition ${
+                        passwordError 
+                          ? 'border-red-500 focus:border-red-500 focus:ring-red-200' 
+                          : 'border-gray-300 focus:border-blue-500 focus:ring-blue-200'
+                      }`}
+                      placeholder=" "
+                    />
+                    <label 
+                      htmlFor="password_confirmation" 
+                      className="absolute left-4 top-3 px-1 bg-white text-gray-500 transition-all duration-200 pointer-events-none peer-focus:top-0 peer-focus:text-xs peer-focus:text-blue-500 peer-focus:transform peer-focus:-translate-y-1/2 peer-placeholder-shown:top-3 peer-placeholder-shown:text-base"
+                    >
+                      Confirm Password
+                    </label>
+                  </div>
+                  {passwordError && (
+                    <p className="text-xs text-red-600 flex items-center gap-1">
+                      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                      {passwordError}
+                    </p>
+                  )}
+                </div>
+                
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className={`w-full py-3 px-4 border border-transparent text-base font-medium rounded-lg text-white shadow-md transition ${
+                      loading 
+                        ? 'bg-blue-400 cursor-not-allowed' 
+                        : 'bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2'
+                    }`}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <span className="flex items-center justify-center gap-2">
+                        <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Resetting...
+                      </span>
+                    ) : (
+                      "Reset Password"
+                    )}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      {/* Footer */}
+    </div>
+  );
+};
+
+export default ResetPasswordForm;
