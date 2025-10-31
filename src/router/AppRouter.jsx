@@ -6,6 +6,7 @@ import Dashboard from "../pages/Dashboard";
 import Register from "../pages/Register";
 import ProtectedRoute from "./ProtectedRoute";
 import ForgotPassword from "../pages/ForgotPassword";
+import Demo from "../pages/Demo";
 const AppRouter = () => {
   const token = localStorage.getItem("token");
 
@@ -33,14 +34,14 @@ const AppRouter = () => {
           </ProtectedRoute>
         }
       />
-      {/* <Route
-        path="/files"
+      <Route
+        path="/demo"
         element={
           <ProtectedRoute>
-            <Files />
+            <Demo/>
           </ProtectedRoute>
         }
-      /> */}
+      />
 
       {/* 404 */}
       {/* <Route path="*" element={<NotFound />} /> */}

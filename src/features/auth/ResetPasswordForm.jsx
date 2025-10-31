@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { resetPassword, clearError, resetAuthState } from "../store/authSlice";
+import AuthNavbar from "../../components/navbar/AuthNavbar";
 
 const ResetPasswordForm = () => {
   const navigate = useNavigate();

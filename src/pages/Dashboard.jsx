@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../features/auth/AuthSlice";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-
+import Button from "../components/Button";
 const Dashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -84,6 +84,17 @@ const Dashboard = () => {
                 />
               </a>
             </div>
+            <Button text="click me"/>
+
+
+
+
+
+
+
+
+
+
 
             {/* Navigation Buttons */}
             <div className="flex items-center justify-end space-x-4">
