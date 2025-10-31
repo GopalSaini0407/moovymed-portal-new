@@ -1,5 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { AiOutlineClose } from "react-icons/ai";
 
 const Model = ({
   isOpen,
@@ -32,18 +33,21 @@ const Model = ({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
           >
-            {/* Close Button */}
+            <div className="flex justify-between align-center">
+             {/* Close Button */}
             <button
-              onClick={onClose}
-              className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-xl"
-            >
-              ×
+                 onClick={onClose}
+               className="absolute top-5 right-3 text-gray-500 hover:text-gray-700 text-xl"
+             >
+              <AiOutlineClose size={20} className="text-gray-600 hover:text-gray-800" />
             </button>
 
             {/* Title */}
             {title && (
               <h2 className="text-lg font-semibold mb-4 text-gray-800">{title}</h2>
             )}
+            </div>
+        
 
             {/* Modal Body */}
             <div>{children}</div>

@@ -6,7 +6,9 @@ import Dashboard from "../pages/Dashboard";
 import Register from "../pages/Register";
 import ProtectedRoute from "./ProtectedRoute";
 import ForgotPassword from "../pages/ForgotPassword";
+import Settings from "../pages/Settings";
 import Demo from "../pages/Demo";
+
 const AppRouter = () => {
   const token = localStorage.getItem("token");
 
@@ -39,6 +41,14 @@ const AppRouter = () => {
         element={
           <ProtectedRoute>
             <Demo/>
+          </ProtectedRoute>
+        }
+      />
+         <Route
+        path="/settings"
+        element={
+          <ProtectedRoute>
+            <Settings/>
           </ProtectedRoute>
         }
       />
